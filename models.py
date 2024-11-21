@@ -23,10 +23,10 @@ class Encoder(torch.nn.Module):
     def __init__(self, num_blocks, encoded_ecg_size, kernel_size, stem_kernel_size, in_chan):
         super(Encoder, self).__init__()
         if num_blocks == 18:
-            resnet = ResNet1D.resnet18(num_classes=1, kernel_size=kernel_size, stem_kernel_size=stem_kernel_size,
+            resnet = ResNet1D.resnet18(1, kernel_size=kernel_size, stem_kernel_size=stem_kernel_size,
                                        in_chan=in_chan)
         elif num_blocks == 34:
-            resnet = ResNet1D.resnet34(num_classes=1, kernel_size=kernel_size, stem_kernel_size=stem_kernel_size,
+            resnet = ResNet1D.resnet34(1, kernel_size=kernel_size, stem_kernel_size=stem_kernel_size,
                                        in_chan=in_chan)
 
         # Remove linear and pool layers (since we're not doing classification)
