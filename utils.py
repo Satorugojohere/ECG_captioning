@@ -400,11 +400,11 @@ def translate_textlist(text_list):
     return model.translate(text_list, target_lang='en', source_lang='de', show_progress_bar=True)
 
 
-def create_decoder_input_files(data_folder, output_folder, sampling_rate, num_classes,
-                             replace_abbr_text, min_word_freq, vocab_size, max_len, translate_comments,
-                             split_method):
+def create_decoder_input_files(data_folder, output_folder, sampling_rate, replace_abbr_text, min_word_freq, vocab_size,
+                               max_len, translate_comments, split_method):
 
     assert sampling_rate in [100, 500]
+    assert split_method in ["official", "random"]
 
     Y = pd.read_csv(data_folder + 'ptbxl_database.csv', index_col='ecg_id')
     Y.scp_codes = Y.scp_codes.apply(lambda x: ast.literal_eval(x))
@@ -464,16 +464,13 @@ def create_decoder_input_files(data_folder, output_folder, sampling_rate, num_cl
 
     Y['encoded_comments'] = Y['report'].apply(lambda x: process_comment(x, max_len, word_map, SOS, EOS, UNK, PAD))
     Y['comment_lengths'] = [min(max_len, len(rep) + 2) for rep in Y.report]
-    Y['one_hot_assessment'] = Y['superclass'].apply(lambda x:
-                                                    torch.nn.functional.one_hot(torch.as_tensor(x), num_classes))
-    if sampling_rate == 500:
-        ecg_length = 5000
-    elif sampling_rate == 100:
-        ecg_length = 1000
+
+    ecg_length = 10*sampling_rate
+
     pad_width = ((0, 0), (0, 12 - X.shape[1]), (0, ecg_length - X.shape[2]))
     X = np.pad(X, pad_width, mode='constant', constant_values=0)
 
-    if split_method == "patient":
+    if split_method == "official":
         Y_train_records = Y[Y.strat_fold < 9]
         X_train_records = X[Y.strat_fold < 9]
         Y_val_records = Y[Y.strat_fold == 9]
@@ -500,16 +497,13 @@ def create_decoder_input_files(data_folder, output_folder, sampling_rate, num_cl
 
 
     for split_X, split_Y, split in [(X_train_records, Y_train_records, 'TRAIN'),
-                           (X_val_records, Y_val_records, 'VAL'),
-                           (X_test_records, Y_test_records, 'TEST')]:
+                                    (X_val_records, Y_val_records, 'VAL'),
+                                    (X_test_records, Y_test_records, 'TEST')]:
 
-        with (h5py.File(os.path.join(output_folder, split + '_ASSESSMENT.hdf5'), 'a') as h1,
-              h5py.File(os.path.join(output_folder, split + '_DATASET.hdf5'), 'a') as h2):
+        with (h5py.File(os.path.join(output_folder, split + '_DATASET.hdf5'), 'a') as h1):
             # Create dataset inside HDF5 file to store images
             h1.create_dataset('secgs', data=split_X)
-            h1.create_dataset('assessments', data=np.stack(split_Y['one_hot_assessment'].values).squeeze(1))
-            h2.create_dataset('secgs', data=split_X)
-            h2.create_dataset('captions', data=np.stack(split_Y['encoded_comments']))
-            h2.create_dataset('caplens', data=split_Y['comment_lengths'].values)
+            h1.create_dataset('captions', data=np.stack(split_Y['encoded_comments']))
+            h1.create_dataset('caplens', data=split_Y['comment_lengths'].values)
 
     print('---DONE CREATING FILE---')

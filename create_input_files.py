@@ -23,25 +23,21 @@ for section in config.sections():
 
 
 file_names_and_paths = config["file_names_and_paths"]
-mode = config.get("general", "mode")
 
 if __name__ == '__main__':
     print("############################################")
-    print("input train path is " + file_names_and_paths["train_path"])
-    print("input val path is " + file_names_and_paths["val_path"])
+    print("ECG folder is " + file_names_and_paths["ecg_folder"])
     print("output folder is " + file_names_and_paths["output_folder"])
     print("############################################")
 
     create_decoder_input_files(
         data_folder=file_names_and_paths["ecg_folder"],
         output_folder=file_names_and_paths["output_folder"],
-        label_type=config.get("file_creation_params", "label_type"),
         sampling_rate=config.getint("file_creation_params", "sampling_rate"),
-        num_classes=config.getint("file_creation_params", "num_classes"),
         replace_abbr_text=config.getboolean("file_creation_params", "replace_abbr_text"),
         min_word_freq=config.getint("file_creation_params", "min_word_freq"),
         vocab_size=config.getint("file_creation_params", "vocab_size"),
         max_len=config.getint("file_creation_params", "max_len"),
-        translate_comments = config.getboolean("file_creation_params", "translate_comments"),
-        split_method = config.get("file_creation_params", "split_method")
+        translate_comments=config.getboolean("file_creation_params", "translate_comments"),
+        split_method=config["file_creation_params"]["split_method"]
         )
