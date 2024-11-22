@@ -113,7 +113,6 @@ def main():
     paths = config["file_names_and_paths"]
     data_folder = paths["dataset_folder"]
     model_name = paths["model_name"]
-    encoder_path = paths["encoder_path"]
 
     # Encoder parameters
     encoder_blocks = config.getint("encoder_parameters", "num_blocks")
