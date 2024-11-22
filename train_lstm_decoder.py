@@ -66,7 +66,6 @@ layers = config.getint("decoder_parameters", "layers")
 max_caption_length = config.getint("training_parameters", "max_caption_length")
 epochs = config.getint("training_parameters", "epochs")
 batch_size = config.getint("training_parameters", "batch_size")
-workers = config.getint("training_parameters", "workers")  # for data-loading; right now, only 1 works with h5py
 encoder_lr = config.getfloat("training_parameters", "encoder_lr")  # learning rate for encoder if fine-tuning
 decoder_lr = config.getfloat("training_parameters", "decoder_lr")  # learning rate for decoder
 grad_clip = config.getfloat("training_parameters", "grad_clip")  # clip gradients at an absolute value of
@@ -162,11 +161,11 @@ def main():
 
 
     train_loader = torch.utils.data.DataLoader(
-        train_ds, batch_size=batch_size, shuffle=True, num_workers=workers, pin_memory=True)
+        train_ds, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
     val_loader = torch.utils.data.DataLoader(
-        val_ds, batch_size=batch_size, shuffle=True, num_workers=workers, pin_memory=True)
+        val_ds, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
     test_loader = torch.utils.data.DataLoader(
-        test_ds, batch_size=batch_size, shuffle=True, num_workers=workers, pin_memory=True)
+        test_ds, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
 
     # Epochs
     epochs_since_improvement = 0
