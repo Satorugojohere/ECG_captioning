@@ -477,6 +477,10 @@ def create_decoder_input_files(data_folder, output_folder, sampling_rate, replac
         X_val_records = X[Y.strat_fold == 9]
         Y_test_records = Y[Y.strat_fold == 10]
         X_test_records = X[Y.strat_fold == 10]
+        test_train_overlap = Y_test_records.patient_id.isin(
+            Y_train_records.patient_id).any() or Y_test_records.patient_id.isin(Y_val_records.patient_id).any()
+        assert ~test_train_overlap
+
     elif split_method == "random":
         (X_test_records, X_train_val_records,
          Y_test_records, Y_train_val_records) = (sklearn.model_selection.
@@ -491,10 +495,7 @@ def create_decoder_input_files(data_folder, output_folder, sampling_rate, replac
     print(sum(Y_test_records.patient_id.isin(Y_train_records.patient_id)))
     print("patient overlap between test and val:")
     print(sum(Y_test_records.patient_id.isin(Y_val_records.patient_id)))
-    test_train_overlap = Y_test_records.patient_id.isin(Y_train_records.patient_id).any() or Y_test_records.patient_id.isin(Y_val_records.patient_id).any()
-    assert ~test_train_overlap
-
-
+    
 
     for split_X, split_Y, split in [(X_train_records, Y_train_records, 'TRAIN'),
                                     (X_val_records, Y_val_records, 'VAL'),
