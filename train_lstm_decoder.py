@@ -22,7 +22,7 @@ if len(sys.argv) > 1:
 else:
     cur_datetime = ""
     config_base_folder = "configs"
-    output_folder = "./trained_models"
+    output_folder = "./"
 print(cur_datetime)
 
 # Experiment manager
@@ -89,6 +89,7 @@ def calculate_total_parameters(model):
 
 
 def main():
+    print(device)
     global_start = time.time()
 
     """
@@ -135,6 +136,7 @@ def main():
                       kernel_size=kernel_size, stem_kernel_size=stem_kernel_size, in_chan=in_chan)
 
     model = Model(encoder, decoder)
+    model.to(device)
 
     print("Encoder and Decoder are initialized")
     summary(model.encoder, input_size=(in_chan, ecg_length))
@@ -153,7 +155,6 @@ def main():
         ]
     )
 
-    print(device)
     model.to(device)
 
     # Loss function
