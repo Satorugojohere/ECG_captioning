@@ -116,7 +116,6 @@ def main():
 
     # Encoder parameters
     encoder_blocks = config.getint("encoder_parameters", "num_blocks")
-    num_classes = config.getint("encoder_parameters", "num_classes")
     kernel_size_str = config.get("encoder_parameters", "kernel_size")
     kernel_size = ast.literal_eval(kernel_size_str)
     stem_kernel_size = config.getint("encoder_parameters", "stem_kernel_size")
@@ -184,8 +183,8 @@ def main():
         test_ds, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True)
 
     in_chan = train_ds.secgs.shape[1]
-    ecg_encoder = Encoder(num_blocks=encoder_blocks, encoded_ecg_size=ecg_input_length, num_classes=num_classes,
-                          kernel_size=kernel_size, stem_kernel_size=stem_kernel_size, in_chan=in_chan, device=device)
+    ecg_encoder = Encoder(num_blocks=encoder_blocks, encoded_ecg_size=ecg_input_length,
+                          kernel_size=kernel_size, stem_kernel_size=stem_kernel_size, in_chan=in_chan)
     ecg_encoder.to(device)
 
     block_size = train_ds.captions.shape[1] + ecg_input_length - 1
