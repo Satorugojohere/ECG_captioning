@@ -308,7 +308,8 @@ def main():
     test_bleu4, test_bleu1, test_bleu2, test_loss, test_rouge1, test_meteor = validate(val_loader=test_loader,
             model=model,
             token_encoder=token_encoder,
-            block_size=block_size, top_k=top_k)
+            block_size=block_size, top_k=top_k,
+            start_token=start_token, remove_start_token=remove_start_token)
 
     print("\n"
           "TEST BLEU4-Score: {bleu4:.4f}\n"
