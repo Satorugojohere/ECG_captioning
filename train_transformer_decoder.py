@@ -350,7 +350,7 @@ def train(train_loader,
     for i, ((ecgs, captions), targets, caplens) in enumerate(tqdm.tqdm(train_loader)):
         data_time.update(time.time() - start)
         if sanity_check:
-            ecgs = torch.ones((len(captions), 1, 7663)) # for sanity check
+            ecgs.fill_(1)
         ecgs = ecgs.to(device)
         captions = captions.to(device)
         targets = targets.to(device)

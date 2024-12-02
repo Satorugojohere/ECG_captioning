@@ -334,7 +334,7 @@ def train(train_loader, model, criterion, optimizer, token_encoder, epoch,
     for i, (batch, caps, caplens) in enumerate(train_loader):
         data_time.update(time.time() - start)
         if sanity_check:
-            batch = torch.ones((len(caps), 7663)) # for sanity check
+            batch.fill_(1)
         # Move to GPU, if available
         batch = batch.to(device)
         caps = caps.to(device)
