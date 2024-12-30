@@ -1,93 +1,116 @@
 # ECG-Comment-Generation-Public
 
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+This repository contains the code used for the experiments described in our manuscript [Automated Medical Report Generation for ECG Data: Bridging Medical Text and Signal Processing with Deep Learning](https://arxiv.org/abs/2412.04067) on the PTB-XL dataset. If you use this code for your work, please cite the paper as 
+```bibtex
+@article{bleich2024automated,
+  title={Automated Medical Report Generation for ECG Data: Bridging Medical Text and Signal Processing with Deep Learning},
+  author={Bleich, Amnon and Linnemann, Antje and Diem, Bjoern H and Conrad, Tim OF},
+  journal={arXiv preprint arXiv:2412.04067},
+  year={2024}
+}
 ```
-cd existing_repo
-git remote add origin https://git.zib.de/ableich/ecg-comment-generation-public.git
-git branch -M main
-git push -uf origin main
+This repository includes scripts for:
+- **Preprocessing**:  
+  Use `create_input_files.py` to preprocess the raw PTB-XL dataset and generate input files in the required format. These files are saved in `.h5py` format and will be used for training the models.
+
+- **Training and Testing**:  
+  Train encoder-decoder models using either:
+  - `train_lstm_decoder.py`: For LSTM-based decoders.
+  - `train_transformer_decoder.py`: For Transformer-based decoders.
+
+  Both scripts generate training, validation, and test METEOR scores during the training process.
+
+- **Inference**:  
+  Use `caption.py` for generating captions from the ECG data using a trained model. This script also computes evaluation metrics (e.g., BLEU, METEOR scores) and visualizes attention weights for interpretability.
+
+## Requirements
+
+The required dependencies are listed in the `requirements.txt` file. To set up the environment, you can install all the necessary packages using the following command:  
+```sh
+pip install -r requirements.txt
 ```
 
-## Integrate with your tools
+### Key Dependencies:
+- Python 3.x
+- PyTorch
+- Matplotlib
+- Pandas
+- NLTK
+- scikit-image
+- NumPy
+- configparser
+- h5py
+- tqdm
 
-- [ ] [Set up project integrations](https://git.zib.de/ableich/ecg-comment-generation-public/-/settings/integrations)
+Ensure you are using a PyTorch version compatible with your CUDA installation. For CUDA 12.1, you can use the following command:
+```sh
+pip install torch==2.2.1 torchvision==0.17.1 torchaudio==2.2.1 --index-url https://download.pytorch.org/whl/cu121
+```
+## Setup
 
-## Collaborate with your team
+1. **Clone the Repository**:
+    ```sh
+    git clone https://git.zib.de/ableich/caption_generator/
+    cd caption_generator
+    ```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+2. **Install Required Packages**:
 
-## Test and Deploy
+   - If using **Python > 3.10**:
+     - Remove `EasyNMT` from the `requirements.txt` file.
+     - Manually install `fasttext` from a wheel file before installing `EasyNMT`.  
+       Install fasttext from the wheel file available at:  
+       [https://pypi.org/project/fasttext-wheel/#files](https://pypi.org/project/fasttext-wheel/#files)  
+       Then install EasyNMT with:  
+       ```sh
+       pip install EasyNMT --no-deps
+       ```
+     - Install the remaining dependencies:
+       ```sh
+       pip install -r requirements.txt
+       ```
 
-Use the built-in continuous integration in GitLab.
+   - If using **Python 3.10** (or earlier versions, as applicable):
+     - Install all dependencies directly:
+       ```sh
+       pip install -r requirements.txt
+       ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+   - In a Python console (ensure the virtual environment is activated if needed):
+     ```python
+     >>> import nltk
+     >>> nltk.download('punkt_tab')
+     ```
 
-***
+4. **Prepare Configuration Files**:
+    - Edit or verify the configuration files located in the `configs` folder to match your setup and requirements.
+    - Key configuration files include:
+        - `config_create_input_files.ini`: Used for preprocessing the raw PTB-XL dataset and generating `.h5py` input files.
+        - `config_train_lstm_decoder.ini`: Specifies training parameters for the LSTM-based decoder.
+        - `config_train_transformer_decoder.ini`: Specifies training parameters for the Transformer-based decoder.
+        - `config_caption.ini`: Contains settings for inference and visualization.
 
-# Editing this README
+5. **Run Scripts**:
+    - Execute the workflow using the following steps:
+        1. **Preprocessing**:
+           Generate the input files required for training by running:
+           ```sh
+           python create_input_files.py
+           ```
+        2. **Training**:
+           Train a model using one of the training scripts:
+           - For the LSTM-based decoder:
+             ```sh
+             python train_lstm_decoder.py
+             ```
+           - For the Transformer-based decoder:
+             ```sh
+             python train_transformer_decoder.py
+             ```
+        3. **Inference and Visualization**:
+           Use the trained model for generating captions and creating visualizations:
+           ```sh
+           python caption.py
+           ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Refer to the documentation and configuration files for detailed setup and execution instructions.
