@@ -61,8 +61,8 @@ Ensure you are using a PyTorch version compatible with your CUDA installation. F
 
 1. **Clone the Repository**:
     ```sh
-    git clone https://git.zib.de/ableich/caption_generator/
-    cd caption_generator
+    git clone https://git.zib.de/ableich/ecg-comment-generation-public.git
+    cd ecg-comment-generation-public
     ```
 
 2. **Install Required Packages**:
@@ -87,7 +87,7 @@ Ensure you are using a PyTorch version compatible with your CUDA installation. F
        pip install -r requirements.txt
        ```
 
-   - In a Python console (ensure the virtual environment is activated if needed):
+   - After installation of all required packages (including NLTK), in a Python console (ensure the virtual environment is activated if needed):
      ```python
      >>> import nltk
      >>> nltk.download('punkt_tab')
