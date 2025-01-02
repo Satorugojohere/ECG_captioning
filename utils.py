@@ -297,7 +297,7 @@ def save_results_to_csv(output_folder, epochs, train_losses, val_meteor_scores, 
     # Create a DataFrame with the results
     # Create DataFrame for training results
     results_df = pd.DataFrame({
-        "Epoch": range(1, epochs + 1),
+        "Epoch": range(epochs + 1),
         "Train Loss": train_losses,
         "Validation METEOR": val_meteor_scores
     })
@@ -401,12 +401,14 @@ def translate_textlist(text_list):
 
 
 def create_decoder_input_files(data_folder, output_folder, sampling_rate, replace_abbr_text, min_word_freq, vocab_size,
-                               max_len, translate_comments, split_method):
+                               max_len, translate_comments, split_method, debug_mode):
 
     assert sampling_rate in [100, 500]
     assert split_method in ["official", "random"]
 
     Y = pd.read_csv(data_folder + 'ptbxl_database.csv', index_col='ecg_id')
+    if debug_mode:
+        Y = Y.sample(100)
     Y.scp_codes = Y.scp_codes.apply(lambda x: ast.literal_eval(x))
     if translate_comments:
         translated_comments = translate_textlist(Y.report.reset_index(drop=True))
@@ -448,6 +450,8 @@ def create_decoder_input_files(data_folder, output_folder, sampling_rate, replac
     enc = Word_encoder(word_map, [SOS, PAD, EOS, UNK])
 
     assert len(tokenized_comments) == X.shape[0]
+
+    os.makedirs(output_folder, exist_ok=True)
     with open(os.path.join(output_folder, 'encoder.pkl'), "wb") as f:
         pickle.dump(enc, f)
 

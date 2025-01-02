@@ -1,5 +1,4 @@
 import time
-import sys
 import numpy as np
 import torch
 from my_datasets import TransformerDataset
@@ -22,15 +21,7 @@ from statistics import mean
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # sets device for model and PyTorch tensors
 
-if len(sys.argv) > 1:
-    cur_datetime = str(sys.argv[1])
-    config_base_folder = "runs"
-    output_folder = os.path.join('runs', cur_datetime)
-else:
-    cur_datetime = ""
-    config_base_folder = "configs"
-    output_folder = "./trained_models"
-print(cur_datetime)
+output_folder = "./"
 
 
 class Model(torch.nn.Module):
@@ -101,7 +92,7 @@ def main():
     global print_freq, sanity_check, debug_mode
 
     config = configparser.ConfigParser()
-    config.read(os.path.join(config_base_folder, cur_datetime, "config_train_transformer_decoder.ini"))
+    config.read(os.path.join("configs", "config_train_transformer_decoder.ini"))
 
     # Print the contents of the config file
     for section in config.sections():
@@ -300,6 +291,8 @@ def main():
                                                                           rouge1_f=best_rouge1['rouge1_f1_score'],
                                                                           meteor=best_meteor,
                                                                           loss=best_loss))
+        if debug_mode:
+            break
     best_checkpoint = torch.load(
         os.path.join(os.path.join(output_folder, 'BEST_checkpoint_' + model_name + "_METEOR-" + meteor_str + '.pth.tar')))
     model.load_state_dict(best_checkpoint['model'])
@@ -378,8 +371,6 @@ def train(train_loader,
                                                                 batch_time=batch_time,
                                                                 data_time=data_time,
                                                                 loss=losses))
-        if debug_mode and i > 2:
-            break
         start = time.time()
     return losses
 def validate(val_loader, model, token_encoder, block_size, top_k, start_token, remove_start_token):
@@ -438,9 +429,6 @@ def validate(val_loader, model, token_encoder, block_size, top_k, start_token, r
                     else:
                         break
                 hypotheses.append(token_encoder.decode(cur_cap, skip_special_tokens=True))
-
-            if debug_mode and i > 2:
-                break
 
 
         tokenized_hypotheses = word_tokenize_caption_list(hypotheses, list(token_encoder.special_tokens.keys()))

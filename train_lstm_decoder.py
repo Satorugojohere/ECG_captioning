@@ -1,4 +1,3 @@
-import sys
 import time
 import torch.optim
 import torch.utils.data
@@ -15,15 +14,7 @@ from nltk.translate.meteor_score import meteor_score
 from statistics import mean
 from torchsummary import summary
 
-if len(sys.argv) > 1:
-    cur_datetime = str(sys.argv[1])
-    config_base_folder = "runs"
-    output_folder = os.path.join('runs', cur_datetime)
-else:
-    cur_datetime = ""
-    config_base_folder = "configs"
-    output_folder = "./"
-print(cur_datetime)
+output_folder = "./"
 
 # Experiment manager
 # task = Task.init(project_name="ECG comment generation", task_name="decoder")
@@ -31,7 +22,7 @@ print(cur_datetime)
 # Data parameters
 config = configparser.ConfigParser()
 # config.read(os.path.join("configs", "config_ecg_commented_toy.ini"))
-config.read(os.path.join(config_base_folder, cur_datetime, "config_train_lstm_decoder.ini"))
+config.read(os.path.join("configs", "config_train_lstm_decoder.ini"))
 
 # Print the contents of the config file
 for section in config.sections():
@@ -272,6 +263,9 @@ def main():
                                                              meteor=best_meteor,
                                                              loss=best_loss))
 
+        if debug_mode:
+            break
+
     best_checkpoint = torch.load(os.path.join(output_folder, 'BEST_checkpoint_' +
                                               model_name + "_METEOR-" +
                                               meteor_str + '.pth.tar'))
@@ -389,8 +383,7 @@ def train(train_loader, model, criterion, optimizer, token_encoder, epoch,
                                                                           batch_time=batch_time,
                                                                           data_time=data_time, loss=losses,
                                                                           top5=top5accs))
-        if debug_mode:
-            break
+
     return losses
 
 @torch.inference_mode()

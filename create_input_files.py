@@ -3,16 +3,8 @@ import sys
 from utils import create_decoder_input_files
 import configparser
 
-if len(sys.argv) > 1:
-    cur_datetime = str(sys.argv[1])
-    config_base_folder = "runs"
-else:
-    cur_datetime = ""
-    config_base_folder = "configs"
-print(cur_datetime)
-
 config = configparser.ConfigParser()
-config.read(os.path.join(config_base_folder, cur_datetime, "config_create_input_files.ini"))
+config.read(os.path.join("configs", "config_create_input_files.ini"))
 
 # Print the contents of the config file
 for section in config.sections():
@@ -39,5 +31,6 @@ if __name__ == '__main__':
         vocab_size=config.getint("file_creation_params", "vocab_size"),
         max_len=config.getint("file_creation_params", "max_len"),
         translate_comments=config.getboolean("file_creation_params", "translate_comments"),
-        split_method=config["file_creation_params"]["split_method"]
+        split_method=config["file_creation_params"]["split_method"],
+        debug_mode=config.getboolean("file_creation_params", "debug_mode")
         )

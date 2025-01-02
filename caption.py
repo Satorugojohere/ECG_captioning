@@ -172,7 +172,7 @@ if __name__ == '__main__':
     ecgs = list(ds.secgs)
     captions = list(ds.captions)
     caplens = list(ds.caplens)
-    if ecg_ids == []:
+    if not ecg_ids:
         ecg_ids = range(len(ds))
     ecgs = np.array(ecgs)
     ecgs = ecgs[ecg_ids]
@@ -186,12 +186,11 @@ if __name__ == '__main__':
         caplens = caplens[:max_num_samples]
         ecg_ids = ecg_ids[:max_num_samples]
 
-
     ds = CaptionDataset(ecgs=ecgs, captions=captions, caplens=caplens, read_from_hdf5=False)
 
     if ds.secgs.ndim == 2:
         ds.secgs = np.expand_dims(ds.secgs, 1)
-    if normalize_ds == True:
+    if normalize_ds:
         ds_mean = ds.secgs.mean(axis=(0, 2), keepdims=True)
         ds_std = ds.secgs.std(axis=(0, 2), keepdims=True)
         ds.secgs = (ds.secgs - ds_mean) / ds_std
