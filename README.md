@@ -61,8 +61,8 @@ Ensure you are using a PyTorch version compatible with your CUDA installation. F
 
 1. **Clone the Repository**:
     ```sh
-    git clone https://git.zib.de/ableich/caption_generator/
-    cd caption_generator
+    git clone https://git.zib.de/ableich/ecg-comment-generation-public.git
+    cd ecg-comment-generation-public
     ```
 
 2. **Install Required Packages**:
