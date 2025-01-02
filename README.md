@@ -141,7 +141,7 @@ Ensure you are using a PyTorch version compatible with your CUDA installation. F
            python create_input_files.py
            ```
         2. **Training**:
-           Train a model using one of the training scripts:
+           Update the dataset_folder in the respective config file to the output folder of the file creation from the previous step. Then train a model using one of the training scripts:
            - For the LSTM-based decoder:
              ```sh
              python train_lstm_decoder.py
@@ -151,7 +151,7 @@ Ensure you are using a PyTorch version compatible with your CUDA installation. F
              python train_transformer_decoder.py
              ```
         3. **Inference and Visualization**:
-           Use the trained model for generating captions and creating visualizations:
+           Use the trained model (by specifying its path in the config file) for generating captions and creating visualizations:
            ```sh
            python caption.py
            ```
