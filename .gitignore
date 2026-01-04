@@ -2,4 +2,41 @@
 data/
 __pycache__/
 
+# Large data files and directories
+data_h5/
+data_h5_en/
+embeddings/
+val_test_embeddings.tgz
 
+# Model checkpoints and logs
+checkpoints/
+logs/
+
+# Python cache
+*.pyc
+
+# Temporary files
+*.tmp
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Pickle files (large tokenized data)
+*.pkl
+
+# CSV files (if large)
+tokenized_reports.csv
+training_and_test_results.csv
+
+# Figures and results
+figs/
+
+# Attention directory
+attention/
+
+# Preprocessing scripts (if you want to include them)
+# preprocess_reports.py
+# translate_reports.py
+# ecg_abbreviations.py

@@ -4,7 +4,7 @@ from utils import create_decoder_input_files
 import configparser
 
 config = configparser.ConfigParser()
-config.read(os.path.join("configs", "config_create_input_files.ini"))
+config.read(os.path.join("configs", "config_create_input_files_en.ini"))
 
 # Print the contents of the config file
 for section in config.sections():

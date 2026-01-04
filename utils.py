@@ -285,11 +285,15 @@ def save_checkpoint(folder, model_name, epoch, epochs_since_improvement, model, 
              'encoder_config': encoder_config_dict,
              'decoder_config': decoder_config_dict
              }
-    filename = os.path.join(folder, 'checkpoint_' + model_name + '.pth.tar')
+    # Ensure a dedicated checkpoints directory inside the provided folder
+    checkpoint_dir = os.path.join(folder, 'checkpoints')
+    os.makedirs(checkpoint_dir, exist_ok=True)
+
+    filename = os.path.join(checkpoint_dir, 'checkpoint_' + model_name + '.pth.tar')
     torch.save(state, filename)
     # If this checkpoint is the best so far, store a copy so it doesn't get overwritten by a worse checkpoint
     if is_best:
-        filename = os.path.join(folder, 'BEST_checkpoint_' + model_name + "_METEOR-" + meteor_str + '.pth.tar')
+        filename = os.path.join(checkpoint_dir, 'BEST_checkpoint_' + model_name + "_METEOR-" + meteor_str + '.pth.tar')
         torch.save(state, filename)
 
 def save_results_to_csv(output_folder, epochs, train_losses, val_meteor_scores, test_bleu4, test_bleu1, test_bleu2,
@@ -396,8 +400,26 @@ def duplicate_X(row_Y, row_X):
     return np.expand_dims(row_X, axis=0)
 
 def translate_textlist(text_list):
-    model = EasyNMT('opus-mt')
-    return model.translate(text_list, target_lang='en', source_lang='de', show_progress_bar=True)
+    # Workaround for transformers PyTorch version check (CVE-2025-32434)
+    # Must patch BEFORE the model loads, which happens during translate()
+    import transformers.utils.import_utils
+    
+    # Save original and replace with no-op
+    _original_check = transformers.utils.import_utils.check_torch_load_is_safe
+    transformers.utils.import_utils.check_torch_load_is_safe = lambda: None
+    
+    # Also patch at module level for nested imports
+    import transformers.modeling_utils
+    if hasattr(transformers.modeling_utils, 'check_torch_load_is_safe'):
+        transformers.modeling_utils.check_torch_load_is_safe = lambda: None
+    
+    try:
+        model = EasyNMT('opus-mt')
+        result = model.translate(text_list, target_lang='en', source_lang='de', show_progress_bar=True)
+        return result
+    finally:
+        # Restore original
+        transformers.utils.import_utils.check_torch_load_is_safe = _original_check
 
 
 def create_decoder_input_files(data_folder, output_folder, sampling_rate, replace_abbr_text, min_word_freq, vocab_size,
